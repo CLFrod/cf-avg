@@ -87,9 +87,10 @@ class NpEncoder(json.JSONEncoder):
 
 def save_args(args, save_path):
     """ Save hyper-parameters as a json file """
-    hyperparas_dict = vars(args)
+    hyperparas_dict = vars(args).copy()
     hyperparas_dict["device"] = str(hyperparas_dict["device"])
-    json.dump(hyperparas_dict, open(save_path, 'w'), indent=4, cls=NpEncoder)
+    with open(save_path, 'w') as stream:
+        json.dump(hyperparas_dict, stream, indent=4, cls=NpEncoder)
 
 
 def get_git_hash():
@@ -146,7 +147,7 @@ def save_learning_curve(rets, ep_lens, flip_steps, save_path):
     plt.close()
 
 
-def save_loss_curve(loss_rows, flip_steps, save_path):
+def save_loss_curve(loss_rows, flip_steps, save_path, diagnostic="ent_alpha"):
     """ Plot actor/critic loss vs env steps, optional schedule flip markers.
 
     Args:
@@ -156,7 +157,7 @@ def save_loss_curve(loss_rows, flip_steps, save_path):
     actor = [r[1] for r in loss_rows]
     critic = [r[2] for r in loss_rows]
     entropy = [r[4] for r in loss_rows]
-    alpha = [r[5] for r in loss_rows]
+    diagnostic_values = [r[5] for r in loss_rows]
 
     fig, axes = plt.subplots(2, 1, figsize=(10, 7), sharex=True)
     axes[0].plot(steps, actor, label='actor_loss')
@@ -164,8 +165,8 @@ def save_loss_curve(loss_rows, flip_steps, save_path):
     axes[0].set_ylabel('Loss')
     axes[0].legend()
     axes[1].plot(steps, entropy, label='entropy')
-    axes[1].plot(steps, alpha, label='ent_alpha')
-    axes[1].set_ylabel('Entropy / alpha')
+    axes[1].plot(steps, diagnostic_values, label=diagnostic)
+    axes[1].set_ylabel('Entropy / alpha' if diagnostic == 'ent_alpha' else 'Entropy / ' + diagnostic)
     axes[1].set_xlabel('Env steps')
     axes[1].legend()
     for s in flip_steps:

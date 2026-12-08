@@ -21,8 +21,11 @@ class ExperimentTracker:
         self.metrics_path = f"{args.results_dir}/{self.run_id}_metrics.json"
 
         # Autogenerate a expt name
-        self.exp_name = "{}-avg-aa-{:.5f}-ca-{:.5f}-beta1-{}".format(args.env, args.actor_lr, args.critic_lr, args.beta1)
-        self.exp_name += "-ent-{:.5f}-seed-{}".format(args.alpha_lr, args.seed)
+        if args.algo == "ppo":
+            self.exp_name = f"{args.env}-ppo-aa-{args.actor_lr}-ca-{args.critic_lr}-seed-{args.seed}"
+        else:
+            self.exp_name = "{}-avg-aa-{:.5f}-ca-{:.5f}-beta1-{}".format(args.env, args.actor_lr, args.critic_lr, args.beta1)
+            self.exp_name += "-ent-{:.5f}-seed-{}".format(args.alpha_lr, args.seed)
         if args.description:
             self.exp_name = args.description + f"-{self.exp_name}"
 
